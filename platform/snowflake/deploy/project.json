@@ -6,7 +6,7 @@
     "dev": {
       "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
       "database": "RIDEFLOW_DEV",
-      "git_api_integration": "GIT_API_RF_SF",
+      "git_api_integration": "GIT_API_RF_SF2",
       "git_repository": "RIDEFLOW_REPO",
       "lakelogic_version": "2.10.0",
       "lakelogic_wheel": "",
@@ -16,7 +16,7 @@
       "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
     }
   },
-  "git_api_integration": "GIT_API_RF_SF",
+  "git_api_integration": "GIT_API_RF_SF2",
   "git_repository": "RIDEFLOW_REPO",
   "lakelogic_version": "2.10.0",
   "lakelogic_wheel": "",
