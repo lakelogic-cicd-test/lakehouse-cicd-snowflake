@@ -12,7 +12,7 @@ CREATE SCHEMA IF NOT EXISTS PAYMENTS;
 -- Optional: stage LakeLogic wheels here for accounts whose notebooks cannot reach PyPI.
 CREATE STAGE IF NOT EXISTS "wheels";
 CREATE STAGE IF NOT EXISTS "lakelogic_logs";
-CREATE STAGE IF NOT EXISTS "project_source";
+CREATE STAGE IF NOT EXISTS {{DB}}."pipeline"."project_source";
 REMOVE @{{DB}}."pipeline"."project_source";
 COPY FILES INTO @{{DB}}."pipeline"."project_source"/ FROM '@{{DB}}."pipeline".{{REPO}}/branches/{{BRANCH}}/';
 CREATE OR REPLACE NOTEBOOK PROJECT {{DB}}."pipeline"."lakehouse" FROM '@{{DB}}."pipeline"."project_source"/';
