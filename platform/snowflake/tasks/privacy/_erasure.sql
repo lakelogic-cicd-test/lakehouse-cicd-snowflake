@@ -6,6 +6,6 @@ USE DATABASE {{DB}};
 CREATE SCHEMA IF NOT EXISTS "pipeline_privacy";
 USE SCHEMA "pipeline_privacy";
 CREATE TABLE IF NOT EXISTS {{DB}}."pipeline"."erasure_requests" (SUBJECT_COLUMN STRING, SUBJECT_IDS STRING, STRATEGY STRING DEFAULT 'nullify', DRY_RUN STRING DEFAULT 'true', CONFIRM STRING, CASE_REF STRING, STATUS STRING DEFAULT 'pending', REQUESTED_AT TIMESTAMP_TZ DEFAULT CURRENT_TIMESTAMP());
-CREATE OR REPLACE TASK "pl_privacy_erasure" WAREHOUSE = {{WH}} COMMENT = 'pl_privacy_erasure' AS EXECUTE NOTEBOOK {{DB}}."pipeline"."nb_compliance_erasure"('op=erasure systems=marketplace/rideflow,payments/stripe db={{DB}}');
+CREATE OR REPLACE TASK "pl_privacy_erasure" WAREHOUSE = {{WH}} COMMENT = 'pl_privacy_erasure' AS EXECUTE NOTEBOOK PROJECT {{DB}}."pipeline"."lakehouse" MAIN_FILE = 'platform/snowflake/notebooks/nb_compliance_erasure.ipynb' COMPUTE_POOL = '{{POOL}}' QUERY_WAREHOUSE = '{{WH}}' RUNTIME = 'V2.2-CPU-PY3.11' ARGUMENTS = 'op=erasure systems=marketplace/rideflow,payments/stripe db={{DB}}';
 CREATE OR REPLACE TASK "pl_privacy_erasure_close" WAREHOUSE = {{WH}} AFTER "pl_privacy_erasure" AS UPDATE {{DB}}."pipeline"."erasure_requests" SET STATUS = 'processed' WHERE STATUS = 'pending';
 ALTER TASK "pl_privacy_erasure_close" RESUME;

@@ -5,4 +5,4 @@
 USE DATABASE {{DB}};
 CREATE SCHEMA IF NOT EXISTS "pipeline_monitor";
 USE SCHEMA "pipeline_monitor";
-CREATE OR REPLACE TASK "pl_monitor_slo" WAREHOUSE = {{WH}} SCHEDULE = 'USING CRON 30 5 * * * UTC' TASK_AUTO_RETRY_ATTEMPTS = 0 COMMENT = 'pl_monitor_slo' AS EXECUTE NOTEBOOK {{DB}}."pipeline"."nb_slo_checks"('op=slo fail_on_breach=true systems=marketplace/rideflow,payments/stripe db={{DB}}');
+CREATE OR REPLACE TASK "pl_monitor_slo" WAREHOUSE = {{WH}} SCHEDULE = 'USING CRON 30 5 * * * UTC' TASK_AUTO_RETRY_ATTEMPTS = 0 COMMENT = 'pl_monitor_slo' AS EXECUTE NOTEBOOK PROJECT {{DB}}."pipeline"."lakehouse" MAIN_FILE = 'platform/snowflake/notebooks/nb_slo_checks.ipynb' COMPUTE_POOL = '{{POOL}}' QUERY_WAREHOUSE = '{{WH}}' RUNTIME = 'V2.2-CPU-PY3.11' ARGUMENTS = 'op=slo fail_on_breach=true systems=marketplace/rideflow,payments/stripe db={{DB}}';

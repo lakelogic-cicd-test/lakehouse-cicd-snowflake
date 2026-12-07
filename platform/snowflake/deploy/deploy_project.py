@@ -115,6 +115,14 @@ def render(text, names):
     return re.sub(r"\{\{\s*(\w+)\s*\}\}", lambda m: names.get(m.group(1), m.group(0)), text)
 
 
+def with_external_access(stmt, eai):
+    """Add the PyPI integration to a notebook run. EXECUTE NOTEBOOK PROJECT is always the
+    statement's last clause (a task's body), so the clause goes on the end."""
+    if eai and "EXECUTE NOTEBOOK PROJECT" in stmt and "EXTERNAL_ACCESS_INTEGRATIONS" not in stmt:
+        return f"{stmt} EXTERNAL_ACCESS_INTEGRATIONS = ({eai})"
+    return stmt
+
+
 def task_files():
     """tasks/<group>/*.sql in the layout's group order; within a group, operational files first."""
     out = []
@@ -259,24 +267,21 @@ def app(cur, names, execute):
                 except Exception:
                     pass
 
+    # The notebooks install LakeLogic from PyPI. A task run (headless) reaches PyPI only through
+    # an external access integration an account admin creates once (see README); name it in
+    # SNOWFLAKE_PYPI_INTEGRATION. A notebook project takes it on each run, so it is added to every
+    # EXECUTE NOTEBOOK PROJECT. Without one, the install falls back to wheels staged in
+    # "pipeline"."wheels".
+    eai = os.getenv("SNOWFLAKE_PYPI_INTEGRATION", "").strip()
+    if not eai:
+        print("  note: no SNOWFLAKE_PYPI_INTEGRATION set, so task runs install LakeLogic from "
+              "\"pipeline\".\"wheels\" (headless notebooks cannot reach PyPI without one).")
+
     # Everything else comes from the generated files, in the layout's group order.
     for path in task_files():
         print(f"== {path.relative_to(REPO).as_posix()}")
         for stmt in sql_statements(render(path.read_text(encoding="utf-8"), names)):
-            run(cur, stmt)
-
-    # The notebooks install LakeLogic from PyPI. A task run (headless) reaches PyPI only through
-    # an external access integration an account admin creates once (see README); name it in
-    # SNOWFLAKE_PYPI_INTEGRATION. Without one, the install falls back to wheels staged in
-    # PIPELINE.WHEELS.
-    eai = os.getenv("SNOWFLAKE_PYPI_INTEGRATION", "").strip()
-    if eai:
-        for nb in ("nb_00_setup", "nb_pipeline_driver", "nb_test_data_driver", "nb_slo_checks",
-                   "nb_compliance_erasure", "nb_compliance_retention_check", "nb_maintenance_optimize"):
-            run(cur, f'ALTER NOTEBOOK {db}."pipeline"."{nb}" SET EXTERNAL_ACCESS_INTEGRATIONS = ({eai})')
-    else:
-        print("  note: no SNOWFLAKE_PYPI_INTEGRATION set, so task runs install LakeLogic from "
-              "\"pipeline\".\"wheels\" (headless notebooks cannot reach PyPI without one).")
+            run(cur, with_external_access(stmt, eai))
 
     if execute:
         run(cur, f'EXECUTE TASK {db}."pipeline_data"."pl_data_00_mesh_orchestrator"')

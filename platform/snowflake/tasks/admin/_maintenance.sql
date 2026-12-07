@@ -5,4 +5,4 @@
 USE DATABASE {{DB}};
 CREATE SCHEMA IF NOT EXISTS "pipeline_admin";
 USE SCHEMA "pipeline_admin";
-CREATE OR REPLACE TASK "pl_admin_maintenance" WAREHOUSE = {{WH}} SCHEDULE = 'USING CRON 0 2 * * 0 UTC' COMMENT = 'pl_admin_maintenance' AS EXECUTE NOTEBOOK {{DB}}."pipeline"."nb_maintenance_optimize"('op=maintenance systems=marketplace/rideflow,payments/stripe db={{DB}}');
+CREATE OR REPLACE TASK "pl_admin_maintenance" WAREHOUSE = {{WH}} SCHEDULE = 'USING CRON 0 2 * * 0 UTC' COMMENT = 'pl_admin_maintenance' AS EXECUTE NOTEBOOK PROJECT {{DB}}."pipeline"."lakehouse" MAIN_FILE = 'platform/snowflake/notebooks/nb_maintenance_optimize.ipynb' COMPUTE_POOL = '{{POOL}}' QUERY_WAREHOUSE = '{{WH}}' RUNTIME = 'V2.2-CPU-PY3.11' ARGUMENTS = 'op=maintenance systems=marketplace/rideflow,payments/stripe db={{DB}}';
