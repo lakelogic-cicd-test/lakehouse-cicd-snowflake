@@ -115,6 +115,46 @@ def render(text, names):
     return re.sub(r"\{\{\s*(\w+)\s*\}\}", lambda m: names.get(m.group(1), m.group(0)), text)
 
 
+def _listed(value):
+    """A DESC INTEGRATION list ('a,b' or '[a, b]') as its items."""
+    return [v.strip().strip("'\"") for v in (value or "").strip("[]").split(",") if v.strip().strip("'\"")]
+
+
+def _secret_name(name):
+    """A secret name from DESC INTEGRATION, re-quoted: it reports "pipeline" without quotes."""
+    parts = name.split(".")
+    if len(parts) == 3 and parts[1].islower() and not parts[1].startswith('"'):
+        return f'{parts[0]}."{parts[1]}".{parts[2]}'
+    return name
+
+
+def ensure_git_integration(cur, integration, prefix, secret):
+    """The Git API integration is one per ACCOUNT, shared by every environment. It is created
+    once and then ALTERed to add this environment's prefix and secret: CREATE OR REPLACE per
+    environment dropped the USAGE the previous environment's CI role was granted (and that
+    environment's secret), live 2026-12-07."""
+    try:
+        cur.execute(f"DESC INTEGRATION {integration}")
+        props = {r[0]: r[2] for r in cur.fetchall()}
+    except Exception:
+        props = None
+    if not props:
+        clause = f" ALLOWED_AUTHENTICATION_SECRETS = ({secret})" if secret else ""
+        run(cur, f"CREATE API INTEGRATION {integration} API_PROVIDER = git_https_api "
+                 f"API_ALLOWED_PREFIXES = ('{prefix}'){clause} ENABLED = TRUE")
+        return
+    prefixes = _listed(props.get("API_ALLOWED_PREFIXES"))
+    secrets = [_secret_name(s) for s in _listed(props.get("ALLOWED_AUTHENTICATION_SECRETS"))]
+    if prefix not in prefixes:
+        prefixes.append(prefix)
+    if secret and secret.replace('"', "").upper() not in {s.replace('"', "").upper() for s in secrets}:
+        secrets.append(secret)
+    sets = ["API_ALLOWED_PREFIXES = (" + ", ".join(f"'{p}'" for p in prefixes) + ")"]
+    if secrets:
+        sets.append("ALLOWED_AUTHENTICATION_SECRETS = (" + ", ".join(secrets) + ")")
+    run(cur, f"ALTER API INTEGRATION {integration} SET {' '.join(sets)} ENABLED = TRUE")
+
+
 def with_external_access(stmt, eai):
     """Add the PyPI integration to a notebook run. EXECUTE NOTEBOOK PROJECT is always the
     statement's last clause (a task's body), so the clause goes on the end."""
@@ -202,14 +242,12 @@ def prerequisites(cur, project, names):
     if git_user and pat:
         print("  -> CREATE OR REPLACE SECRET GIT_PAT (value not printed)")
         cur.execute(f"CREATE OR REPLACE SECRET GIT_PAT TYPE=PASSWORD USERNAME='{git_user}' PASSWORD='{pat}'")
-        run(cur, f"CREATE OR REPLACE API INTEGRATION {integration} API_PROVIDER = git_https_api "
-                 f"API_ALLOWED_PREFIXES = ('{prefix}') "
-                 f'ALLOWED_AUTHENTICATION_SECRETS = ({db}."pipeline".GIT_PAT) ENABLED = TRUE')
+        secret = f'{db}."pipeline".GIT_PAT'
+        ensure_git_integration(cur, integration, prefix, secret)
         run(cur, f"CREATE OR REPLACE GIT REPOSITORY {names['REPO']} API_INTEGRATION = {integration} "
-                 f'GIT_CREDENTIALS = {db}."pipeline".GIT_PAT ORIGIN = \'{repo_url}\'')
+                 f"GIT_CREDENTIALS = {secret} ORIGIN = '{repo_url}'")
     else:
-        run(cur, f"CREATE OR REPLACE API INTEGRATION {integration} API_PROVIDER = git_https_api "
-                 f"API_ALLOWED_PREFIXES = ('{prefix}') ENABLED = TRUE")
+        ensure_git_integration(cur, integration, prefix, None)
         run(cur, f"CREATE OR REPLACE GIT REPOSITORY {names['REPO']} API_INTEGRATION = {integration} "
                  f"ORIGIN = '{repo_url}'")
     ci_role = (os.getenv("SNOWFLAKE_CI_ROLE") or "").strip()

@@ -7,7 +7,9 @@ CREATE WAREHOUSE IF NOT EXISTS LAKELOGIC_LAKEHOUSE_WH
 USE DATABASE LAKELOGIC_LAKEHOUSE_DEV;
 CREATE SCHEMA IF NOT EXISTS "pipeline";
 USE SCHEMA "pipeline";
-CREATE OR REPLACE API INTEGRATION GIT_API_LAKELOGIC_LAKEHOUSE
+-- One integration per account, shared by every environment: replacing it drops the grants
+-- other environments' roles hold, so it is created only once.
+CREATE API INTEGRATION IF NOT EXISTS GIT_API_LAKELOGIC_LAKEHOUSE
   API_PROVIDER = git_https_api
   API_ALLOWED_PREFIXES = ('https://github.com/<owner>')
   ENABLED = TRUE;
