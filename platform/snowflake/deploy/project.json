@@ -1,0 +1,27 @@
+{
+  "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+  "database": "RIDEFLOW_DEV",
+  "environment": "dev",
+  "environments": {
+    "dev": {
+      "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+      "database": "RIDEFLOW_DEV",
+      "git_api_integration": "GIT_API_RF_SF",
+      "git_repository": "RIDEFLOW_REPO",
+      "lakelogic_version": "2.10.0",
+      "lakelogic_wheel": "",
+      "landing_root": "@RIDEFLOW_DEV.FILES.LANDING/{domain}/{system}",
+      "log_root": "@RIDEFLOW_DEV.\"pipeline\".\"lakelogic_logs\"",
+      "secret": "",
+      "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
+    }
+  },
+  "git_api_integration": "GIT_API_RF_SF",
+  "git_repository": "RIDEFLOW_REPO",
+  "lakelogic_version": "2.10.0",
+  "lakelogic_wheel": "",
+  "landing_root": "@RIDEFLOW_DEV.FILES.LANDING/{domain}/{system}",
+  "log_root": "@RIDEFLOW_DEV.\"pipeline\".\"lakelogic_logs\"",
+  "secret": "",
+  "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
+}
