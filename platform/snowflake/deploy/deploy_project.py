@@ -3,8 +3,9 @@
 
 Two steps (``--step``; the default runs both):
 
-  prerequisites  once per environment, by an administrator: the warehouse, the database, the
-                 Git API integration (an account-level object) and the GIT REPOSITORY
+  prerequisites  once per environment, by an administrator: the warehouse, the compute pool, the
+                 database, the Git API integration (an account-level object) and the GIT
+                 REPOSITORY; with SNOWFLAKE_CI_ROLE set, hands that role what the app step needs
   app            every deploy, and the only step CI runs: fetch the repository, then every task
                  file under tasks/<group>/ (admin, data, monitor, privacy, test), in that order;
                  (--run) EXECUTE TASK on the mesh root
@@ -19,6 +20,10 @@ Usage:  python deploy/deploy_project.py [--step prerequisites|app] [--env dev] [
 Sign-in, in this order: SNOWFLAKE_AUTHENTICATOR=WORKLOAD_IDENTITY with SNOWFLAKE_OIDC_TOKEN (a CI
 job's own OIDC token: no key stored), SNOWFLAKE_PRIVATE_KEY (a PEM key's text, for a CI secret),
 SNOWFLAKE_PRIVATE_KEY_PATH, then SNOWFLAKE_PASSWORD.
+
+SNOWFLAKE_CI_ROLE (prerequisites only): the role CI deploys as. It is given the database, its
+schemas and the Git repository, and USAGE on the warehouse, compute pool and integration, so the
+app step needs no account-level privilege.
 
 Optional in deploy/.env: SNOWFLAKE_PYPI_INTEGRATION=<external access integration> so task runs
 can install LakeLogic from PyPI.
@@ -178,6 +183,10 @@ def prerequisites(cur, project, names):
     # deploy to a fresh account failed creating the first notebook (2026-11-01).
     run(cur, f"CREATE WAREHOUSE IF NOT EXISTS {names['WH']} WAREHOUSE_SIZE = XSMALL "
              "AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE")
+    # The pool the notebooks run on. Creating one needs CREATE COMPUTE POOL on the account, so it
+    # is a prerequisite: the app step used to create it and failed under a CI role (2026-12-07).
+    run(cur, f"CREATE COMPUTE POOL IF NOT EXISTS {names['POOL']} MIN_NODES = 1 MAX_NODES = 8 "
+             "INSTANCE_FAMILY = CPU_X64_XS AUTO_SUSPEND_SECS = 300 INITIALLY_SUSPENDED = TRUE")
     run(cur, f"CREATE DATABASE IF NOT EXISTS {db}")
     run(cur, f"USE DATABASE {db}")
     run(cur, 'CREATE SCHEMA IF NOT EXISTS "pipeline"')
@@ -195,6 +204,30 @@ def prerequisites(cur, project, names):
                  f"API_ALLOWED_PREFIXES = ('{prefix}') ENABLED = TRUE")
         run(cur, f"CREATE OR REPLACE GIT REPOSITORY {names['REPO']} API_INTEGRATION = {integration} "
                  f"ORIGIN = '{repo_url}'")
+    ci_role = (os.getenv("SNOWFLAKE_CI_ROLE") or "").strip()
+    if ci_role:
+        grant_ci_role(cur, ci_role, names, integration)
+
+
+def grant_ci_role(cur, role, names, integration):
+    """What the app step needs, and no account-level privilege. Owning the database alone is not
+    enough: the "pipeline" schema and the Git repository keep the owner that created them, so the
+    app step could not even USE SCHEMA "pipeline" (found live, 2026-12-07)."""
+    db = names["DB"]
+    run(cur, f"GRANT OWNERSHIP ON DATABASE {db} TO ROLE {role} COPY CURRENT GRANTS")
+    run(cur, f"GRANT OWNERSHIP ON ALL SCHEMAS IN DATABASE {db} TO ROLE {role} COPY CURRENT GRANTS")
+    run(cur, f'GRANT OWNERSHIP ON ALL GIT REPOSITORIES IN SCHEMA {db}."pipeline" TO ROLE {role} COPY CURRENT GRANTS')
+    run(cur, f'GRANT OWNERSHIP ON ALL SECRETS IN SCHEMA {db}."pipeline" TO ROLE {role} COPY CURRENT GRANTS')
+    run(cur, f"GRANT USAGE ON INTEGRATION {integration} TO ROLE {role}")
+    run(cur, f"GRANT USAGE ON WAREHOUSE {names['WH']} TO ROLE {role}")
+    run(cur, f"GRANT USAGE ON COMPUTE POOL {names['POOL']} TO ROLE {role}")
+    # Only ACCOUNTADMIN may grant EXECUTE TASK; an administrator running this as SYSADMIN is
+    # refused. Say what to hand to an account admin rather than stop half-way (live, 2026-12-07).
+    grant = f"GRANT EXECUTE TASK ON ACCOUNT TO ROLE {role}"
+    try:
+        run(cur, grant)
+    except Exception as exc:  # noqa: BLE001 - any refusal: the rest is done, this one needs ACCOUNTADMIN
+        print(f"  ! not granted ({str(exc).splitlines()[-1][:120]}). Ask an ACCOUNTADMIN to run: {grant}")
 
 
 def app(cur, names, execute):
