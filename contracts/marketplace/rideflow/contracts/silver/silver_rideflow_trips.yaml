@@ -1,7 +1,7 @@
 dataset: silver_rideflow_trips
-
 info:
   target_layer: silver
-
+  title: silver_rideflow_trips
 upstream:
 - bronze_rideflow_trips
+version: 1.0.0

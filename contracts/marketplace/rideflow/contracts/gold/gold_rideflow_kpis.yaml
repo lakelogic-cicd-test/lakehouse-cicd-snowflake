@@ -1,7 +1,7 @@
 dataset: gold_rideflow_kpis
-
 info:
   target_layer: gold
-
+  title: gold_rideflow_kpis
 upstream:
 - silver_rideflow_trips
+version: 1.0.0
