@@ -1,6 +1,7 @@
 {
   "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
   "database": "LAKELOGIC_LAKEHOUSE_DEV",
+  "environment": "dev",
   "environments": {
     "dev": {
       "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",

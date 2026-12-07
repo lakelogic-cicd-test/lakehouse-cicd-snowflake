@@ -111,7 +111,7 @@ def sql_statements(text):
 
 
 def render(text, names):
-    """Fill the task files' {{DB}} / {{WH}} / {{POOL}} / {{REPO}} / {{BRANCH}} placeholders."""
+    """Fill the task files' {{DB}} / {{WH}} / {{POOL}} / {{REPO}} / {{BRANCH}} / {{ENV}} placeholders."""
     return re.sub(r"\{\{\s*(\w+)\s*\}\}", lambda m: names.get(m.group(1), m.group(0)), text)
 
 
@@ -189,6 +189,7 @@ def main():
             sys.exit(f"No deployment target for environment {args.env!r} "
                      f"(set: {', '.join(envs) or 'none'}). Set it in LakeLogic Deliver.")
         project = envs[args.env]
+    env_name = args.env or project.get("environment") or next(iter(project.get("environments") or {"dev": 0}))
     names = {
         "DB": (os.getenv("SNOWFLAKE_DATABASE") or "").strip() or project["database"],
         "WH": (os.getenv("SNOWFLAKE_WAREHOUSE") or "").strip() or project["warehouse"],
@@ -197,6 +198,8 @@ def main():
         # A branch with `/` in its name (`feat/x`) must be double-quoted in a repository path:
         # `/branches/"feat/x"/...`. Unquoted, Snowflake reads `feat` as the branch (2026-11-01).
         "BRANCH": f'"{args.branch}"' if "/" in args.branch else args.branch,
+        # The environment every task passes its notebook (its _system.yaml environments key).
+        "ENV": env_name,
     }
     conn = connect()
     cur = conn.cursor()

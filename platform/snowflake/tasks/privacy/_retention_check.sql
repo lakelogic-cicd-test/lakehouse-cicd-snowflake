@@ -5,4 +5,4 @@
 USE DATABASE {{DB}};
 CREATE SCHEMA IF NOT EXISTS "pipeline_privacy";
 USE SCHEMA "pipeline_privacy";
-CREATE OR REPLACE TASK "pl_privacy_retention" WAREHOUSE = {{WH}} SCHEDULE = 'USING CRON 0 3 * * * UTC' TASK_AUTO_RETRY_ATTEMPTS = 0 COMMENT = 'pl_privacy_retention' AS EXECUTE NOTEBOOK PROJECT {{DB}}."pipeline"."lakehouse" MAIN_FILE = 'platform/snowflake/notebooks/nb_compliance_retention_check.ipynb' COMPUTE_POOL = '{{POOL}}' QUERY_WAREHOUSE = '{{WH}}' RUNTIME = 'V2.2-CPU-PY3.11' ARGUMENTS = 'op=retention fail_on_breach=true systems=marketplace/rideflow,payments/stripe db={{DB}}';
+CREATE OR REPLACE TASK "pl_privacy_retention" WAREHOUSE = {{WH}} SCHEDULE = 'USING CRON 0 3 * * * UTC' TASK_AUTO_RETRY_ATTEMPTS = 0 COMMENT = 'pl_privacy_retention' AS EXECUTE NOTEBOOK PROJECT {{DB}}."pipeline"."lakehouse" MAIN_FILE = 'platform/snowflake/notebooks/nb_compliance_retention_check.ipynb' COMPUTE_POOL = '{{POOL}}' QUERY_WAREHOUSE = '{{WH}}' RUNTIME = 'V2.2-CPU-PY3.11' ARGUMENTS = 'op=retention fail_on_breach=true systems=marketplace/rideflow,payments/stripe db={{DB}} environment={{ENV}}';
