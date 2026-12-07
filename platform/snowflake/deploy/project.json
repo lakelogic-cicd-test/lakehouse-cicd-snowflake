@@ -1,0 +1,50 @@
+{
+  "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+  "database": "LAKELOGIC_LAKEHOUSE_DEV",
+  "environments": {
+    "dev": {
+      "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+      "database": "LAKELOGIC_LAKEHOUSE_DEV",
+      "git_api_integration": "GIT_API_LAKELOGIC_LAKEHOUSE",
+      "git_repository": "LAKELOGIC_LAKEHOUSE_REPO",
+      "lakelogic_version": "2.10.0",
+      "lakelogic_wheel": "",
+      "landing_root": "@LAKELOGIC_LAKEHOUSE_DEV.FILES.LANDING/{domain}/{system}",
+      "log_root": "@LAKELOGIC_LAKEHOUSE_DEV.\"pipeline\".\"lakelogic_logs\"",
+      "secret": "",
+      "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
+    },
+    "prod": {
+      "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+      "database": "LAKELOGIC_LAKEHOUSE_PROD",
+      "git_api_integration": "GIT_API_LAKELOGIC_LAKEHOUSE",
+      "git_repository": "LAKELOGIC_LAKEHOUSE_REPO",
+      "lakelogic_version": "2.10.0",
+      "lakelogic_wheel": "",
+      "landing_root": "@LAKELOGIC_LAKEHOUSE_PROD.FILES.LANDING/{domain}/{system}",
+      "log_root": "@LAKELOGIC_LAKEHOUSE_PROD.\"pipeline\".\"lakelogic_logs\"",
+      "secret": "",
+      "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
+    },
+    "staging": {
+      "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+      "database": "LAKELOGIC_LAKEHOUSE_STAGING",
+      "git_api_integration": "GIT_API_LAKELOGIC_LAKEHOUSE",
+      "git_repository": "LAKELOGIC_LAKEHOUSE_REPO",
+      "lakelogic_version": "2.10.0",
+      "lakelogic_wheel": "",
+      "landing_root": "@LAKELOGIC_LAKEHOUSE_STAGING.FILES.LANDING/{domain}/{system}",
+      "log_root": "@LAKELOGIC_LAKEHOUSE_STAGING.\"pipeline\".\"lakelogic_logs\"",
+      "secret": "",
+      "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
+    }
+  },
+  "git_api_integration": "GIT_API_LAKELOGIC_LAKEHOUSE",
+  "git_repository": "LAKELOGIC_LAKEHOUSE_REPO",
+  "lakelogic_version": "2.10.0",
+  "lakelogic_wheel": "",
+  "landing_root": "@LAKELOGIC_LAKEHOUSE_DEV.FILES.LANDING/{domain}/{system}",
+  "log_root": "@LAKELOGIC_LAKEHOUSE_DEV.\"pipeline\".\"lakelogic_logs\"",
+  "secret": "",
+  "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
+}

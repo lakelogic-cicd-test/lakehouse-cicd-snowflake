@@ -1,0 +1,7 @@
+dataset: gold_rideflow_kpis
+
+info:
+  target_layer: gold
+
+upstream:
+- silver_rideflow_trips

@@ -1,0 +1,7 @@
+dataset: gold_stripe_recon
+
+info:
+  target_layer: gold
+
+upstream:
+- bronze_stripe_charges

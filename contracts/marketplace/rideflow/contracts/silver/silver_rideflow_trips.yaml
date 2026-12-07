@@ -1,0 +1,7 @@
+dataset: silver_rideflow_trips
+
+info:
+  target_layer: silver
+
+upstream:
+- bronze_rideflow_trips

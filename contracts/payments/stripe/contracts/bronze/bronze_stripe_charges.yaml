@@ -1,0 +1,6 @@
+dataset: bronze_stripe_charges
+
+info:
+  target_layer: bronze
+
+upstream: []

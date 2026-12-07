@@ -1,0 +1,6 @@
+dataset: bronze_rideflow_trips
+
+info:
+  target_layer: bronze
+
+upstream: []

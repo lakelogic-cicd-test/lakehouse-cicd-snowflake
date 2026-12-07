@@ -1,0 +1,43 @@
+{
+  "_note": "Generated from the project's deployment target in LakeLogic Deliver. Secrets are referenced by name only.",
+  "environments": {
+    "dev": {
+      "compute": "LAKELOGIC_LAKEHOUSE_WH",
+      "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+      "container": "LAKELOGIC_LAKEHOUSE_DEV",
+      "engine_version": "2.10.0",
+      "engine_wheel": null,
+      "landing_root": "@LAKELOGIC_LAKEHOUSE_DEV.FILES.LANDING/{domain}/{system}",
+      "log_root": "@LAKELOGIC_LAKEHOUSE_DEV.\"pipeline\".\"lakelogic_logs\"",
+      "project_root": "LAKELOGIC_LAKEHOUSE_REPO",
+      "secret_name": null,
+      "secret_scope": null
+    },
+    "prod": {
+      "compute": "LAKELOGIC_LAKEHOUSE_WH",
+      "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+      "container": "LAKELOGIC_LAKEHOUSE_PROD",
+      "engine_version": "2.10.0",
+      "engine_wheel": null,
+      "landing_root": "@LAKELOGIC_LAKEHOUSE_PROD.FILES.LANDING/{domain}/{system}",
+      "log_root": "@LAKELOGIC_LAKEHOUSE_PROD.\"pipeline\".\"lakelogic_logs\"",
+      "project_root": "LAKELOGIC_LAKEHOUSE_REPO",
+      "secret_name": null,
+      "secret_scope": null
+    },
+    "staging": {
+      "compute": "LAKELOGIC_LAKEHOUSE_WH",
+      "compute_pool": "LAKELOGIC_LAKEHOUSE_POOL",
+      "container": "LAKELOGIC_LAKEHOUSE_STAGING",
+      "engine_version": "2.10.0",
+      "engine_wheel": null,
+      "landing_root": "@LAKELOGIC_LAKEHOUSE_STAGING.FILES.LANDING/{domain}/{system}",
+      "log_root": "@LAKELOGIC_LAKEHOUSE_STAGING.\"pipeline\".\"lakelogic_logs\"",
+      "project_root": "LAKELOGIC_LAKEHOUSE_REPO",
+      "secret_name": null,
+      "secret_scope": null
+    }
+  },
+  "platform": "snowflake",
+  "unset_environments": []
+}
