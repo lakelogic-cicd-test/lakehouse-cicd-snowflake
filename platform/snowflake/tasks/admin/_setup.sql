@@ -10,8 +10,8 @@ CREATE STAGE IF NOT EXISTS {{DB}}.FILES.LANDING DIRECTORY = (ENABLE = TRUE);
 CREATE SCHEMA IF NOT EXISTS MARKETPLACE;
 CREATE SCHEMA IF NOT EXISTS PAYMENTS;
 -- Optional: stage LakeLogic wheels here for accounts whose notebooks cannot reach PyPI.
-CREATE STAGE IF NOT EXISTS "wheels";
-CREATE STAGE IF NOT EXISTS "lakelogic_logs";
+CREATE STAGE IF NOT EXISTS {{DB}}."pipeline"."wheels";
+CREATE STAGE IF NOT EXISTS {{DB}}."pipeline"."lakelogic_logs";
 CREATE STAGE IF NOT EXISTS {{DB}}."pipeline"."project_source";
 REMOVE @{{DB}}."pipeline"."project_source";
 COPY FILES INTO @{{DB}}."pipeline"."project_source"/ FROM '@{{DB}}."pipeline".{{REPO}}/branches/{{BRANCH}}/';
