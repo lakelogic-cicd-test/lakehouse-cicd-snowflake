@@ -12,8 +12,8 @@ metadata:
   run_log_backend: snowflake
   slo_checks_table: '{domain_catalog}.lakelogic_slo_checks'
   slo_checks_backend: snowflake
-  snowflake_database: '{catalog}'
-  snowflake_schema: '{domain}'
+  snowflake_database: '{domain_catalog_prefix}_{domain}'
+  snowflake_schema: lakelogic
 
 quarantine:
   enabled: true
@@ -23,8 +23,11 @@ quarantine:
   mode: append
 
 storage:
-  domain_catalog: '{catalog}.{domain}'
-  quarantine_root: '{catalog}.{domain}'
+  bronze_root: '{domain_catalog_prefix}_{domain}.{bronze_layer}'
+  silver_root: '{domain_catalog_prefix}_{domain}.{silver_layer}'
+  gold_root: '{domain_catalog_prefix}_{domain}.{gold_layer}'
+  domain_catalog: '{domain_catalog_prefix}_{domain}.lakelogic'
+  quarantine_root: '{domain_catalog_prefix}_{domain}.quarantine'
   quarantine_table_name: quarantine_{table}
   contract_root: contracts/{domain}/{system}
   landing_root: '{landing_path}'
@@ -68,7 +71,8 @@ environments:
   dev:
     catalog: ${ZENDESK_DEV_DATABASE}
     project_root: RIDEFLOW_REPO
-    landing_path: '@RIDEFLOW_DEV.FILES.LANDING/{domain}/{system}'
+    domain_catalog_prefix: RIDEFLOW_DEV
+    landing_path: '@RIDEFLOW_DEV_{domain}.FILES.LANDING/{system}'
     log_path: '@RIDEFLOW_DEV."pipeline"."lakelogic_logs"'
 
 contracts:

@@ -10,7 +10,7 @@
       "git_repository": "RIDEFLOW_REPO",
       "lakelogic_version": "2.10.0",
       "lakelogic_wheel": "",
-      "landing_root": "@RIDEFLOW_DEV.FILES.LANDING/{domain}/{system}",
+      "landing_root": "@RIDEFLOW_DEV_{domain}.FILES.LANDING/{system}",
       "log_root": "@RIDEFLOW_DEV.\"pipeline\".\"lakelogic_logs\"",
       "secret": "",
       "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
@@ -20,7 +20,7 @@
   "git_repository": "RIDEFLOW_REPO",
   "lakelogic_version": "2.10.0",
   "lakelogic_wheel": "",
-  "landing_root": "@RIDEFLOW_DEV.FILES.LANDING/{domain}/{system}",
+  "landing_root": "@RIDEFLOW_DEV_{domain}.FILES.LANDING/{system}",
   "log_root": "@RIDEFLOW_DEV.\"pipeline\".\"lakelogic_logs\"",
   "secret": "",
   "warehouse": "LAKELOGIC_LAKEHOUSE_WH"
